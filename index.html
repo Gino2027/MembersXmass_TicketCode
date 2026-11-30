@@ -28,6 +28,28 @@
       color: var(--ink);
     }
 
+      /* DESKTOP BACKGROUND */
+    body {
+      background-image: url("images/Xmass_bground26.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      min-height: 100vh;
+      }
+
+      /* MOBILE BACKGROUND */
+      @media screen and (max-width: 768px) {
+    body {
+      background-image: url("images/Xmass_bgroundphone26.png");
+      background-size: 100% 100%;
+      background-position: center top;
+      background-repeat: no-repeat;
+      background-attachment: scroll;
+      min-height: 100vh;
+        }
+      }
+
     .box {
       position: relative;
       overflow: hidden;
@@ -118,6 +140,29 @@
       border-color: #7f1d2d;
     }
 
+    .site-branding {
+    width: 100%;
+    margin: 10px auto 18px;
+    text-align: center;
+    }
+
+    .site-branding__title {
+    margin: 0 0 10px;
+    color: #174B3A;
+    font-family: Georgia, serif;
+    font-size: 30px;
+    font-weight: bold;
+    }
+
+    .site-branding__logo {
+    display: block;
+    width: 100px;
+    height: auto;
+    margin: 0 auto;
+    margin-bottom: 10px;
+    object-fit: contain;
+    }   
+
     #message {
       color: var(--deep-red);
       min-height: 20px;
@@ -175,6 +220,15 @@
   </style>
 </head>
 <body>
+  <!-- Valle Verde Country Club Branding -->
+<header class="site-branding">
+    <img class="site-branding__logo" src="images/vvcclogo.png" alt="Valle Verde Country Club logo">
+
+    <h1 class="site-branding__title">
+        VALLE VERDE COUNTRY CLUB
+    </h1>
+</header>
+    <!-- Existing Ticket Lookup Form -->
   <div class="box" id="lookup-form">
     <h2>Find Your Ticket</h2>
     <p class="subtitle">VVCCI Members’ Christmas Party 2026</p>
