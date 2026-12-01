@@ -162,7 +162,7 @@
     margin-bottom: 10px;
     object-fit: contain;
     }   
-   
+
     /* MOBILE BACKGROUND */
       @media screen and (max-width: 768px) {
     .site-branding__logo {
@@ -191,20 +191,38 @@
       z-index: 9999;
     }
 
-    #ticket-container[hidden] {
-      display: none !important;
-    }
-
+    #ticket-container[hidden] { display: none !important; }
     #ticket-container:not([hidden]) {
       display: block !important;
-      position: relative;
       width: 95%;
-      max-width: 1000px;
-      margin: 40px auto;
+      max-width: 1100px;
+      margin: 30px auto 50px;
       text-align: center;
     }
-
-    #ticket-bg {
+    .ticket-summary {
+      display: inline-block;
+      margin: 0 auto 18px;
+      padding: 12px 20px;
+      background: #fff;
+      color: var(--evergreen);
+      border: 1px solid rgba(199,164,90,.5);
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(38,53,47,.08);
+      font-weight: bold;
+    }
+    .ticket-actions { margin: 0 auto 22px; }
+    .ticket-actions button { width: auto; min-width: 170px; padding: 12px 20px; margin: 5px; }
+    #print-button { background: var(--deep-red); border-color: var(--deep-red); }
+    #ticket-list { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+    .ticket-card {
+      position: relative;
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ticket-bg {
       width: 100%;
       height: auto;
       display: block;
@@ -212,8 +230,7 @@
       border-radius: 12px;
       box-shadow: 0 8px 25px rgba(0,0,0,0.15);
     }
-
-     #overlay-number {
+    .overlay-number {
       position: absolute;
       top: 12%;
       left: 85%;
@@ -221,6 +238,23 @@
       font-size: 25px;
       font-weight: bold;
       color: #fff;
+      white-space: nowrap;
+    }
+    .ticket-save-note { margin: 9px 0 0; color: #555; font-size: 14px; }
+    @media (max-width: 480px) {
+      .overlay-number { font-size: 15px; }
+      .ticket-summary { font-size: 14px; }
+      .ticket-actions button { width: 90%; }
+    }
+    @media print {
+      @page { size: auto; margin: 10mm; }
+      body { padding: 0 !important; background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .site-branding, #lookup-form, .ticket-summary, .ticket-actions, .ticket-save-note, #confetti-canvas { display: none !important; }
+      #ticket-container:not([hidden]) { display: block !important; width: 100%; max-width: none; margin: 0; }
+      #ticket-list { display: block; }
+      .ticket-card { width: 100%; max-width: none; margin: 0 auto; break-after: page; page-break-after: always; }
+      .ticket-card:last-child { break-after: auto; page-break-after: auto; }
+      .ticket-bg { width: 100%; box-shadow: none; }
     }
 
     @media (max-width: 480px) {
@@ -252,9 +286,11 @@
   </div>
 
   <div id="ticket-container" hidden>
-    <img id="ticket-bg" src="https://lh3.googleusercontent.com/d/17idmrtHrQLb13u2KJgH_h6xPSd5UOkmj" alt="Event ticket">
-    <div id="overlay-number"></div>
-    <p style="font-size:14px;color:#555">Take a screenshot of your ticket to save it!</p>
+    <div class="ticket-summary" id="ticket-summary" aria-live="polite"></div>
+    <div class="ticket-actions">
+      <button id="print-button" type="button" onclick="printAllTickets()">Print All Tickets</button>
+    </div>
+    <div id="ticket-list"></div>
   </div>
 
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -332,6 +368,46 @@
       requestAnimationFrame(draw);
     }
 
+    function renderTickets(tickets) {
+      const ticketList = document.getElementById('ticket-list');
+      const summary = document.getElementById('ticket-summary');
+
+      ticketList.replaceChildren();
+      summary.textContent = 'You have ' + tickets.length +
+        (tickets.length === 1 ? ' ticket' : ' tickets') + ' for the Christmas Party!';
+
+      tickets.forEach(function(ticket, index) {
+        const controlNumber = ticket && ticket.controlNumber != null
+          ? String(ticket.controlNumber) : '';
+
+        const card = document.createElement('section');
+        card.className = 'ticket-card';
+
+        const image = document.createElement('img');
+        image.className = 'ticket-bg';
+        image.src = 'https://lh3.googleusercontent.com/d/17idmrtHrQLb13u2KJgH_h6xPSd5UOkmj';
+        image.alt = 'Event ticket ' + (index + 1);
+        image.loading = index === 0 ? 'eager' : 'lazy';
+
+        const number = document.createElement('div');
+        number.className = 'overlay-number';
+        number.textContent = '#' + controlNumber;
+
+        const note = document.createElement('p');
+        note.className = 'ticket-save-note';
+        note.textContent = 'Ticket ' + (index + 1) + ' of ' + tickets.length;
+
+        card.appendChild(image);
+        card.appendChild(number);
+        card.appendChild(note);
+        ticketList.appendChild(card);
+      });
+    }
+
+    function printAllTickets() {
+      window.print();
+    }
+
     function lookupTicket() {
       const button = document.getElementById('lookup-button');
       button.classList.add('clicked');
@@ -382,8 +458,21 @@
         cleanup();
 
         if (result && result.found) {
+          // Use all active tickets from the updated Apps Script response.
+          // Keep compatibility with the previous single-ticket response.
+          let tickets = Array.isArray(result.tickets) ? result.tickets : [];
+          if (tickets.length === 0 && result.controlNumber) {
+            tickets = [{ controlNumber: result.controlNumber }];
+          }
+
+          if (tickets.length === 0) {
+            message.style.color = '#c62828';
+            message.textContent = 'The lookup response did not contain any ticket numbers. Please contact the event administrator.';
+            return;
+          }
+
+          renderTickets(tickets);
           document.getElementById('lookup-form').style.display = 'none';
-          document.getElementById('overlay-number').textContent = '#' + result.controlNumber;
           document.getElementById('ticket-container').hidden = false;
           launchConfetti();
         } else {
