@@ -241,6 +241,28 @@
       white-space: nowrap;
     }
     .ticket-save-note { margin: 9px 0 0; color: #555; font-size: 14px; }
+
+    #raffle-winner-container[hidden] { display: none !important; }
+    #raffle-winner-container {
+      max-width: 760px; margin: 30px auto; padding: 22px;
+      background: #fff; border: 2px solid var(--warm-gold);
+      border-radius: 14px; box-shadow: 0 6px 20px rgba(38,53,47,.10);
+      text-align: center;
+    }
+    .raffle-winner-heading { margin: 0 0 14px; color: var(--evergreen); font-size: 25px; }
+    .raffle-category {
+      display: inline-block; margin-bottom: 14px; padding: 7px 14px;
+      border-radius: 20px; background: var(--evergreen); color: #fff;
+      font-size: 12px; font-weight: bold; letter-spacing: .8px; text-transform: uppercase;
+    }
+    .raffle-prize-image {
+      display: block; width: 100%; max-width: 520px; max-height: 320px;
+      object-fit: contain; margin: 0 auto 16px; border-radius: 10px;
+      background: #fbf8f3;
+    }
+    .raffle-prize-name { margin: 8px 0; color: var(--evergreen); font-size: 22px; font-weight: bold; }
+    .raffle-winner-detail { margin: 6px 0; font-size: 15px; }
+
     @media (max-width: 480px) {
       .overlay-number { font-size: 15px; }
       .ticket-summary { font-size: 14px; }
@@ -249,7 +271,7 @@
     @media print {
       @page { size: auto; margin: 10mm; }
       body { padding: 0 !important; background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .site-branding, #lookup-form, .ticket-summary, .ticket-actions, .ticket-save-note, #confetti-canvas { display: none !important; }
+      .site-branding, #lookup-form, .ticket-summary, .ticket-actions, .ticket-save-note, #raffle-winner-container, #confetti-canvas { display: none !important; }
       #ticket-container:not([hidden]) { display: block !important; width: 100%; max-width: none; margin: 0; }
       #ticket-list { display: block; }
       .ticket-card { width: 100%; max-width: none; margin: 0 auto; break-after: page; page-break-after: always; }
@@ -274,23 +296,38 @@
     <h1 class="site-branding__title">
         VALLE VERDE COUNTRY CLUB
     </h1>
+     <h2 class="header_2Title" style="color: #7f1d2d;">
+        CHRISTMAS PARTY 2026
+    </h2>
 </header>
     <!-- Existing Ticket Lookup Form -->
   <div class="box" id="lookup-form">
-    <h2>Find Your Ticket</h2>
-    <p class="subtitle">VVCCI Members’ Christmas Party 2026</p>
+    <h2>Check Your Raffle Prize!</h2>
+    <p class="subtitle">ARE YOU ONE OF OUR LUCKY WINNERS?</p>
     <input type="text" id="name" placeholder="Full Name (e.g. Maria Santos)" autocomplete="name">
-    <input type="text" id="verifier" placeholder="4-digit Membership Number" inputmode="numeric" maxlength="4">
-    <button id="lookup-button" type="button" onclick="lookupTicket()">View My Ticket</button>
+    <input type="text" id="verifier" placeholder="9-digit Membership Number" inputmode="numeric" maxlength="9">
+    <button id="lookup-button" type="button" onclick="lookupTicket()">CHECK MY RESULT</button>
+    <p>Check your raffle winnings and view your digital ticket.</p>
     <p id="message" role="status" aria-live="polite"></p>
   </div>
 
   <div id="ticket-container" hidden>
-    <div class="ticket-summary" id="ticket-summary" aria-live="polite"></div>
-    <div class="ticket-actions">
-      <button id="print-button" type="button" onclick="printAllTickets()">Print All Tickets</button>
-    </div>
-    <div id="ticket-list"></div>
+    <!-- RAFFLE RESULT FIRST -->
+  <section id="raffle-winner-container" hidden aria-live="polite">
+  <h2 class="raffle-winner-heading" id="raffle-winner-heading"></h2>
+  <div id="raffle-winner-content"></div>
+  </section>
+
+    <!-- DIGITAL TICKET BELOW -->
+  <div class="ticket-summary" id="ticket-summary"></div>
+
+  <!--<div class="ticket-actions">
+  <button id="print-button" type="button" onclick="printAllTickets()">
+    Print All Tickets
+    </button>
+  </div>-->
+
+<div id="ticket-list"></div>
   </div>
 
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -404,6 +441,72 @@
       });
     }
 
+ function renderRaffleWinner(winner) {
+  const container = document.getElementById('raffle-winner-container');
+  const content = document.getElementById('raffle-winner-content');
+  const heading = document.getElementById('raffle-winner-heading');
+
+  content.replaceChildren();
+
+  // NON-WINNER
+  if (!winner) {
+    heading.textContent = 'Thank You for Celebrating With Us!';
+
+    const message = document.createElement('div');
+    message.style.padding = '25px';
+    message.style.background = '#f5f8f5';
+    message.style.borderRadius = '12px';
+    message.style.border = '1px solid #d7eadf';
+    message.style.textAlign = 'center';
+
+    message.innerHTML = `
+      <p>
+        Although no raffle prize was recorded under your
+        membership number, we truly appreciate your participation
+        in the Valle Verde Country Club Christmas Party 2026.
+      </p>
+
+      <p style="color:#174b3a;font-weight:bold;">
+        We hope you enjoyed the celebration. Thank you for
+        being part of our Valle Verde County Club family!
+      </p>
+    `;
+
+    content.appendChild(message);
+    container.hidden = false;
+    return;
+  }
+
+  // WINNER
+  heading.textContent = "Congratulations! You're a Raffle Winner!";
+
+  const category = document.createElement('div');
+  category.className = 'raffle-category';
+  category.textContent = winner.category || 'RAFFLE WINNER';
+
+  const image = document.createElement('img');
+  image.className = 'raffle-prize-image';
+  image.src = winner.prizeImageUrl ||
+  'https://placehold.co/800x450/f7f1e5/174b3a?text=Sample+Raffle+Prize';
+  image.alt = winner.rafflePrize || 'Raffle Prize';
+
+  const prize = document.createElement('div');
+  prize.className = 'raffle-prize-name';
+  prize.textContent = winner.rafflePrize || 'Raffle Prize';
+
+  const name = document.createElement('p');
+  name.className = 'raffle-winner-detail';
+  name.textContent = 'Winner: ' + (winner.fullName || '');
+
+  const ticketNo = document.createElement('p');
+  ticketNo.className = 'raffle-winner-detail';
+  ticketNo.textContent = 'Winning Ticket No.: ' + (winner.ticketNo || '');
+
+  content.append(category, image, prize, name, ticketNo);
+
+  container.hidden = false;
+}
+
     function printAllTickets() {
       window.print();
     }
@@ -420,11 +523,10 @@
         message.textContent = 'Please enter your full name and verification code.';
         return;
       }
-      if (!/^\d{4}$/.test(verifier)) {
-        message.textContent = 'Please enter exactly 4 digits.';
-        return;
-      }
-
+      if (!/^\d{9}$/.test(verifier)) {
+        message.textContent = 'Please enter exactly 9 digits.';
+         return;
+}
       message.style.color = '#555';
       message.textContent = 'Searching...';
       button.disabled = true;
@@ -472,6 +574,7 @@
           }
 
           renderTickets(tickets);
+          renderRaffleWinner(result.raffleWinner || null);
           document.getElementById('lookup-form').style.display = 'none';
           document.getElementById('ticket-container').hidden = false;
           launchConfetti();
