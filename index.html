@@ -278,6 +278,27 @@
     .raffle-prize-name { margin: 8px 0; color: var(--evergreen); font-size: 22px; font-weight: bold; }
     .raffle-winner-detail { margin: 6px 0; font-size: 15px; }
 
+    .raffle-claim-reminder {
+    background: #f5f8f5;
+    border: 1px solid #d7eadf;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 18px;
+    text-align: center;
+    }
+
+    .raffle-claim-reminder h3 {
+    color: #174b3a;
+    font-size: 15px;
+    margin: 0 0 8px;
+    }
+
+    .raffle-claim-reminder p {
+    color: #555;
+    font-size: 13px;
+    margin: 0;
+    }
+
     @media (max-width: 480px) {
       .overlay-number { font-size: 15px; }
       .ticket-summary { font-size: 14px; }
@@ -517,7 +538,22 @@
   ticketNo.className = 'raffle-winner-detail';
   ticketNo.textContent = 'Winning Ticket No.: ' + (winner.ticketNo || '');
 
-  content.append(category, image, prize, name, ticketNo);
+  const claimReminder = document.createElement('div');
+claimReminder.className = 'raffle-claim-reminder';
+
+claimReminder.innerHTML = `
+  <h3>A warm congratulations to all our lucky winners!</h3>
+  <p>Kindly disregard this notice if you have already claimed your prize.</p>
+`;
+
+content.append(
+  category,
+  image,
+  prize,
+  name,
+  ticketNo,
+  claimReminder
+);
 
   container.hidden = false;
 }
